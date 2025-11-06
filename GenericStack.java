@@ -1,10 +1,11 @@
 //
 // Project: ExpressionEvaluation
-// TODO 1
 // Author: Auri Durkop
 //
 
 package com.foothill;
+
+import java.util.EmptyStackException;
 
 public class GenericStack<E> {
     // Constants
@@ -12,45 +13,45 @@ public class GenericStack<E> {
 
     // Attributes
     private E[] list;
-    private int size;
+    private int top;
 
     public GenericStack() {
         list = (E[]) new Object[STACK_SIZE];
-        size = 0;
+        top = 0;
     }
 
     // Methods
 
     public int getSize (){
-        return size;
+        return top;
     }
 
     public E peek (){
         if (isEmpty()) {
-            throw new IllegalStateException("Stack is empty");
+            throw new EmptyStackException();
         }
-        return list[size - 1];
+        return list[top - 1];
     }
 
     public E pop (){
         if (isEmpty()) {
-            throw new IllegalStateException("Stack is empty");
+            throw new EmptyStackException();
         }
-        E o = list[--size];
-        list[size] = null; // avoid memory leak
+        E o = list[--top];
+        list[top] = null; // avoid memory leak
         return o;
     }
 
     public void push (E o){
-        if (size >= STACK_SIZE) {
-            throw new IllegalStateException("Stack is full");
+        if (top >= STACK_SIZE) {
+            throw new StackOverflowError("Stack is full");
         }
-        list[size++] = o;
+        list[top++] = o;
 
     }
 
     public boolean isEmpty (){
-        return size == 0;
+        return top == 0;
     }
 
 }

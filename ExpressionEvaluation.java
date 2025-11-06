@@ -48,48 +48,46 @@ public class ExpressionEvaluation {
         // TODO 2
         GenericStack<String> stack = new GenericStack<String>();
         String result = "";
-        String value = ""; // building a number (can start with '-')
-        char prevNonSpace = '\0'; // last non-space we saw
+        String temp = "";
+        char prev = ' ';
 
         for (int i = 0; i < infixExpr.length(); i++) {
             char c = infixExpr.charAt(i);
 
+
+            // If it's a space, finish the current number and skip
             if (c == ' ') {
-                // finish a number if we were building one
-                if (!value.isEmpty()) {
-                    result = result + value + " ";
-                    value = "";
+                if (!temp.isEmpty()) {
+                    result = result + temp + " ";
+                    temp = "";
                 }
                 continue;
             }
 
-            // detect unary minus: '-' that starts a number
-            // occurs at start, or right after '(' or another operator
+            // if number is negative
             if (c == '-' &&
-                    (value.isEmpty()) && // not already building a number
-                    (prevNonSpace == '\0' || prevNonSpace == '(' || prevNonSpace == '+' ||
-                            prevNonSpace == '-' || prevNonSpace == '*' || prevNonSpace == '/')) {
+                    (temp.isEmpty()) &&
+                    (prev == ' ' || prev == '(' || prev == '+' ||
+                            prev == '-' || prev == '*' || prev == '/')) {
 
-                // lookahead: if next char is a digit, treat as negative number start
                 if (i + 1 < infixExpr.length() && Character.isDigit(infixExpr.charAt(i + 1))) {
-                    value = "-"; // start a negative number token
-                    prevNonSpace = c;
+                    temp = "-";
+                    prev = c;
                     continue;
                 }
-                // else fall through and treat as operator
             }
 
             if (Character.isDigit(c)) {
-                value = value + c; // build (possibly negative) multi-digit number
+                temp = temp + c;
             }
             else if (c == '(') {
                 stack.push("(");
             }
             else if (c == ')') {
-                // flush number first
-                if (!value.isEmpty()) {
-                    result = result + value + " ";
-                    value = "";
+
+                if (!temp.isEmpty()) {
+                    result = result + temp + " ";
+                    temp = "";
                 }
                 // pop until '('
                 while (!stack.isEmpty() && !stack.peek().equals("(")) {
@@ -97,13 +95,15 @@ public class ExpressionEvaluation {
                 }
                 if (!stack.isEmpty()) stack.pop(); // remove '('
             }
+
+            // If it's an operator (+, -, *, /)
             else if (c == '+' || c == '-' || c == '*' || c == '/') {
-                // flush number first
-                if (!value.isEmpty()) {
-                    result = result + value + " ";
-                    value = "";
+
+                if (!temp.isEmpty()) {
+                    result = result + temp + " ";
+                    temp = "";
                 }
-                // pop operators with >= precedence
+                // Pop all higher or equal operators first
                 while (!stack.isEmpty() && !stack.peek().equals("(") &&
                         getPrec(stack.peek()) >= getPrec(Character.toString(c))) {
                     result = result + stack.pop() + " ";
@@ -111,15 +111,13 @@ public class ExpressionEvaluation {
                 stack.push(Character.toString(c));
             }
 
-            prevNonSpace = c;
+            prev = c;
         }
 
-        // trailing number
-        if (!value.isEmpty()) {
-            result = result + value + " ";
+        if (!temp.isEmpty()) {
+            result = result + temp + " ";
         }
 
-        // remaining operators
         while (!stack.isEmpty()) {
             result = result + stack.pop() + " ";
         }
@@ -138,6 +136,8 @@ public class ExpressionEvaluation {
         for (int i = 0; i < postfixExpr.length(); i++) {
             char c = postfixExpr.charAt(i);
 
+
+            // If it's a space, push the number
             if (c == ' ') {
                 if (!value.isEmpty()) {
                     stack.push(Integer.parseInt(value));
@@ -146,49 +146,47 @@ public class ExpressionEvaluation {
                 continue;
             }
 
-            // Handle start of a negative number in postfix: '-' followed by a digit
+            // If number is negative
             if (c == '-' && value.isEmpty()
                     && (i + 1 < postfixExpr.length())
                     && Character.isDigit(postfixExpr.charAt(i + 1))) {
-                value = "-";    // begin building a negative number
+                value = "-";
                 continue;
             }
 
             if (Character.isDigit(c)) {
-                value = value + c; // build (possibly negative) multi-digit number
+                value = value + c;
             }
             else if (c == '+' || c == '-' || c == '*' || c == '/') {
-                if (stack.getSize() < 2) {
-                    throw new IllegalStateException("Not enough numbers before operator " + c);
-                }
+                if (stack.getSize() < 2) break;
+
                 int b = stack.pop();
                 int a = stack.pop();
-                int r;
+                int r = 0;
 
                 if (c == '+') r = a + b;
                 else if (c == '-') r = a - b;
                 else if (c == '*') r = a * b;
-                else { // '/'
-                    if (b == 0) throw new ArithmeticException("Division by zero");
-                    r = a / b;
+                else if (c == '/') {
+                    if (b != 0) r = a / b; // skip divide by zero
                 }
 
                 stack.push(r);
             }
-            // else ignore any other chars
         }
 
         if (!value.isEmpty()) {
             stack.push(Integer.parseInt(value));
         }
 
-        if (stack.getSize() != 1) {
-            throw new IllegalStateException("Postfix expression is invalid: stack has " + stack.getSize());
-        }
-        return stack.pop();
+        if (stack.getSize() >= 1)
+            return stack.pop();
+        else
+            return 0;
     }
 
     // TODO 4
+    // helper method for toPostFix
     public static int getPrec(String op) {
         if (op.equals("*") || op.equals("/")) return 2;
         if (op.equals("+") || op.equals("-")) return 1;
