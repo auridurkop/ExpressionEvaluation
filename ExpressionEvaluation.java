@@ -56,7 +56,7 @@ public class ExpressionEvaluation {
             char c = infixExpr.charAt(i);
 
 
-            // If it's a space, finish the current number and skip
+            // If it's a space, finish the number and skip
             if (c == ' ') {
                 if (!temp.isEmpty()) {
                     result = result + temp + " ";
