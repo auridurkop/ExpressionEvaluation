@@ -2,6 +2,7 @@
 // Project: ExpressionEvaluation
 // TODO 1
 // Author: Auri Durkop
+// Purpose: handles infix to postfix conversion and evaluates postfix expressions
 //
 
 package com.foothill;

@@ -1,6 +1,7 @@
 //
 // Project: ExpressionEvaluation
 // Author: Auri Durkop
+// Purpose: generic stack using an array
 //
 
 package com.foothill;
